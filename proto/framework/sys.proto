@@ -1,0 +1,64 @@
+// Framework-level system messages shared by every game built on this framework.
+// Message ids in the range [1, 999] are reserved for the framework.
+
+syntax = "proto3";
+
+package gs.sys;
+
+option go_package = "gameserver/framework/pb/syspb";
+
+// SysMsgID 列表，本框架中的消息ID
+enum SysMsgID {
+  SYS_MSG_ID_NONE = 0;
+  // client -> server, 连接保活
+  HEARTBEAT_REQ = 1;
+  // server -> client
+  HEARTBEAT_RESP = 2;
+  // server -> client, 
+  ERROR_RESP = 3;
+  // server -> client, 在服务端关闭前发送消息
+  KICK_PUSH = 4;
+}
+
+// 框架内部的错误码. 自定义错误码一定要 >= 1000
+enum ErrorCode {
+  OK = 0;
+  INTERNAL = 1;
+  UNKONWN_MESSAGE = 2;
+  BAD_REQUEST = 3;
+  NOT_AUTHENTICATED = 4;
+  RATE_LIMITED = 5;
+  SERVICE_UNAVALIABLE = 6;
+  TIMEOUT = 7;
+}
+
+// 发送给用户告知为什么踢掉用户的消息
+enum KickReason {
+  KICK_UNKNOWN = 0;
+  KICK_DUPLICATE_LOGIN = 1;
+  KICK_SERVER_SHUTDOWN = 2;
+  KICK_IDLE_TIMEOUT = 3;
+  KICK_BY_ADMIN = 4;
+  KICK_BACKEND_LOST = 5; // 托管会话的节点停止响应（如：游戏节点）；重新登录游戏
+}
+
+message HeartbeatReq {
+  int64 client_time_ms = 1;
+}
+
+message HeartbeatResp {
+  int64 client_time_ms = 1;
+  int64 server_time_ms = 2;
+}
+
+// 请求失败时候，返回的是 ErrorResp （带请求序列号），而不是正常的响应
+message ErrorResp {
+  int32 code = 1;
+  string message = 2;
+  uint32 req_msg_id = 3;
+}
+
+message KickPush {
+  KickReason reason = 1;
+  string message = 2;
+}
