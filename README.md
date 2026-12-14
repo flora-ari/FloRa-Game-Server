@@ -12,10 +12,11 @@ FloRa-Game-Server 是参考 [Golang-Game-Server](https://github.com/zhanghanqing
 git clone https://github.com/flora-ari/FloRa-Game-Server.git
 cd FloRa-Game-Server
 go mod download
-go test ./framework/app ./framework/config ./framework/logx ./framework/message ./framework/pb/...
+go build ./...
+go test ./...
 ```
 
-目前这 5 个包还没有测试文件。命令成功并显示 `[no test files]` 表示它们可以编译。全量构建的限制见[已知问题](#已知问题)。
+目前各包还没有测试文件。`go test ./...` 成功并显示 `[no test files]` 表示各包可以编译。可用下面的示例验证消息编解码。
 
 ### 心跳响应编解码示例
 
@@ -88,7 +89,6 @@ buf generate
 
 ## 已知问题
 
-- **网络包编译**　[conn.go](framework/network/conn.go) 同时导入了两个名为 `websocket` 的包，`go.mod` 尚未声明这两个依赖，读写方法的调用也有待修正。当前 `go build ./...` 会失败。
 - **模块停止**　[App.Start](framework/app/app.go) 尚未把启动成功的模块记入 `started`，导致 `Stop` 无法依次调用这些模块的停止方法。
 - **心跳请求**　协议规定 `HeartbeatReq` 的 ID 为 1，默认注册表当前绑定为 0。上方示例使用的 `HeartbeatResp` 对应 ID 2。
 - **协议检查**　`buf lint` 要求包名 `gs.sys` 对应目录 `gs/sys`，当前文件位于 `proto/framework`。此项检查未通过，`buf generate` 可以正常执行。

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
-	"golang.org/x/net/websocket"
 )
 
 // 当对等节点宣布负载超过配置限制时，返回 ErrPacketTooLarge
@@ -102,7 +101,7 @@ func NewWSConn(c *websocket.Conn, maxSize int) Conn {
 	if maxSize <= 0 {
 		maxSize = DefaultMaxPacketSize
 	}
-	c.setReadLimit(int64(maxSize))
+	c.SetReadLimit(int64(maxSize))
 	return &wsConn{conn: c}
 }
 
@@ -121,7 +120,7 @@ func (c *wsConn) ReadMessage() ([]byte, error) {
 }
 
 func (c *wsConn) WriteMessage(payload []byte) error {
-	return &c.conn.WriteMessage(websocket.BinaryMessage, payload)
+	return c.conn.WriteMessage(websocket.BinaryMessage, payload)
 }
 
 func (c *wsConn) SetReadDeadline(t time.Time) error {
